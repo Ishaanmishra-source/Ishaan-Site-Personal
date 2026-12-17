@@ -4,9 +4,12 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "dev": "node build.mjs && npx wrangler pages dev dist --d1=DB --port 8788"
+    "dev": "node build.mjs && npx wrangler dev --port 8788"
   },
   "dependencies": {
     "marked": "12.0.2"
+  },
+  "devDependencies": {
+    "wrangler": "^4.175.0"
   }
 }

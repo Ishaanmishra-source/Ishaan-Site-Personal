@@ -1,0 +1,20 @@
+{
+  // Cloudflare Workers config. The name must match your Workers project name in the dashboard.
+  "name": "ishaan-site-personal",
+  "main": "worker.js",
+  "compatibility_date": "2025-11-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // pages go through the worker (so the admin's palette is applied); images, fonts, CSS and JS skip it
+    "run_worker_first": ["/*", "!/assets/*", "!/media/*"]
+  }
+
+  // LATER, to switch on the mailing list, likes, comments and admin:
+  // 1. create the D1 database and run schema.sql in its Console (see README)
+  // 2. delete the two // at the start of the lines below, put your Database ID in, and commit
+  // , "d1_databases": [
+  //   { "binding": "DB", "database_name": "ishan-site", "database_id": "PASTE-YOUR-D1-DATABASE-ID-HERE" }
+  // ]
+}

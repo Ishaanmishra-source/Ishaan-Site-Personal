@@ -73,7 +73,20 @@ Replace `src/assets/Ishan-Mishra-Resume.pdf` with the new file (same name). It i
 ### Email, links, copy
 Your email and LinkedIn are in `content/site.json`. Home page text is in `src/index.html`.
 
-## Put it online for free: Cloudflare Pages
+## Host it on Cloudflare Workers (use this if the dashboard only offers Workers)
+
+Cloudflare now steers new sites to **Workers**. This version works there as well as on Pages. The files `worker.js` and `wrangler.jsonc` are what make that work; you do not edit `worker.js`.
+
+1. **Publish the site first.** Upload everything to GitHub and let Cloudflare build and deploy. The pages work right away; the mailing list, likes, comments and admin stay off until step 2.
+2. **Then switch on the backend.** Create the database: **Storage & databases > D1 SQL database > Create**, name `ishan-site`. Open its **Console**, paste everything from `schema.sql` and run it, then copy the **Database ID**. On GitHub open `wrangler.jsonc`, click the pencil, follow the "LATER" note at the bottom of the file (remove the `//` on those lines and put your ID in) and commit. (If your Workers project is not called `ishaan-site-personal`, change `"name"` to match it exactly.)
+3. **Dashboard build settings** (Workers & Pages > your project > Settings > Build): build command `npm run build`, deploy command `npx wrangler deploy`, root directory `/`.
+4. Each commit now builds and deploys by itself. Watch it under **Deployments**; the address is `your-project.your-subdomain.workers.dev`.
+5. **Secrets:** your project > **Settings > Variables and secrets > Add**, type **Secret**: `ADMIN_TOKEN` (your admin password) and `SALT` (any long random text). Saving them updates the live site.
+6. Check `/admin/` as described below.
+
+On Workers, `index.html` addresses redirect to the short form (`/blogs.html` becomes `/blogs`). That is normal. Page views of the site's pages count towards the free 100,000 Worker requests a day; images, fonts, CSS and JS do not.
+
+## Alternative: Cloudflare Pages
 
 You need two free accounts: **GitHub** and **Cloudflare**. No card is needed for this setup.
 
