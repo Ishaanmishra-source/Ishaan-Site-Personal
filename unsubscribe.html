@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"{{html_attrs}}><head>{{> head}}</head>
+<body data-sec="" class="pg-plain">
+{{> nav}}
+<main class="plain dark">
+ <div class="plain-in">
+  <div class="m">THE MAILING LIST</div>
+  <h1 class="c">Unsubscribe</h1>
+  <p id="un-text">Checking your link…</p>
+  <p><button class="btn" id="un-go" hidden>Yes, unsubscribe me</button></p>
+  <div class="msg" id="un-msg" role="status" aria-live="polite"></div>
+  <p class="m" style="margin-top:26px"><a href="{{home}}">← Back to the site</a></p>
+ </div>
+</main>
+{{> foot}}
+{{> scripts}}
+<script>
+(function(){
+  const t=new URLSearchParams(location.search).get('t')||'',txt=$('#un-text'),go=$('#un-go'),msg=$('#un-msg');
+  if(!/^[a-f0-9]{16,64}$/.test(t)){txt.textContent='This unsubscribe link looks incomplete. Use the link from the bottom of the email, or just reply to any email and ask me to remove you.';return}
+  txt.textContent='Stop emails from this site? You can always sign up again later.';go.hidden=false;
+  go.onclick=async()=>{go.disabled=true;go.textContent='Working…';
+    try{const r=await fetch('/api/unsubscribe',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({token:t})});
+      if(!r.ok)throw 0;txt.textContent='Done. You are unsubscribed and will not get any more emails.';go.hidden=true;
+    }catch(e){go.disabled=false;go.textContent='Yes, unsubscribe me';msg.className='msg err';msg.textContent='Could not reach the server. Reply to any email and I will remove you by hand.'}}
+})();
+</script>
+</body></html>

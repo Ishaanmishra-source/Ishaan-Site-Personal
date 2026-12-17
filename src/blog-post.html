@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"{{html_attrs}}><head>{{> head}}</head>
+<body data-sec="blogs" class="pg-blog">
+{{> nav}}
+<main class="bp dark">
+ <div class="bp-wrap">
+  <a class="bp-back m" href="{{base}}blogs.html">← ALL FIELD NOTES</a>
+  <article>
+   <header>
+    <div class="m bp-meta"><time datetime="{{p_iso}}">{{p_date}}</time><span aria-hidden="true">/</span><span>{{p_tag}}</span><span aria-hidden="true">/</span><span>{{p_min}} MIN READ</span></div>
+    <h1 class="c bp-title">{{p_title}}</h1>
+   </header>
+   <div class="prose bp-body">
+{{p_body}}
+   </div>
+  </article>
+
+  <section class="engage" id="engage" data-slug="{{p_slug}}" aria-label="Reactions and comments">
+   <div class="react" role="group" aria-label="Rate this post">
+    <button type="button" class="rb" data-v="1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11v9H4v-9h3Zm0 0 4-8c1.7 0 2.7 1.2 2.4 2.8L13 9h5.6c1.2 0 2.1 1.1 1.9 2.3l-1.2 6.6c-.2 1.2-1.2 2.1-2.4 2.1H7"/></svg><b data-n>0</b><span>Like</span></button>
+    <button type="button" class="rb" data-v="-1" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 13V4H4v9h3Zm0 0 4 8c1.7 0 2.7-1.2 2.4-2.8L13 15h5.6c1.2 0 2.1-1.1 1.9-2.3l-1.2-6.6C19.1 4.9 18.1 4 16.9 4H7"/></svg><b data-n>0</b><span>Dislike</span></button>
+    <button type="button" class="rb share" id="share"><span>Copy link</span></button>
+   </div>
+   <div class="msg react-msg" id="react-msg" role="status" aria-live="polite"></div>
+
+   <div class="cm">
+    <h2 class="c">Comments <span id="cm-n" class="cm-n"></span></h2>
+    <ul class="cm-list" id="cm-list"><li class="m cm-empty">Loading…</li></ul>
+    <form class="cm-form" id="cm-form" novalidate>
+     <div class="m">LEAVE A COMMENT</div>
+     <label for="cm-name">Name</label>
+     <input class="fi" id="cm-name" name="name" autocomplete="nickname" maxlength="60" placeholder="Your name" required>
+     <label for="cm-body">Comment</label>
+     <textarea class="fi" id="cm-body" name="body" rows="4" maxlength="1500" placeholder="What did you think?" required></textarea>
+     <div class="hp" aria-hidden="true"><label>Leave empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+     <div class="cm-act"><button class="cm-go" type="submit">Post comment →</button><span class="m">Public. No email needed. Be kind. I may remove spam.</span></div>
+     <div class="msg" id="cm-msg" role="status" aria-live="polite"></div>
+    </form>
+   </div>
+  </section>
+
+  <div class="bp-pn">{{p_prev}}{{p_next}}</div>
+ </div>
+</main>
+{{> subscribe}}
+{{> foot}}
+{{> scripts}}
+<script src="{{base}}assets/post.js"></script>
+</body></html>

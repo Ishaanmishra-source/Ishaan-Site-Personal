@@ -1,0 +1,25 @@
+<section class="sub" id="subscribe" aria-labelledby="sub-h">
+ <div class="sub-in">
+  <div class="sub-copy">
+   <div class="m">THE MAILING LIST</div>
+   <h2 class="c" id="sub-h">Get the next <span class="s">one.</span></h2>
+   <p>New blog notes and the occasional long essay, straight to your inbox. No spam, no selling your email, one-click unsubscribe.</p>
+  </div>
+  <form class="sub-form" novalidate data-source="{{source}}">
+   <div class="sub-body">
+    <label class="sr" for="sf-email">Your email</label>
+    <div class="sub-row"><input class="fi" id="sf-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="you@example.com" maxlength="254" required><button class="sub-go" type="submit">Subscribe →</button></div>
+    <label class="sr" for="sf-name">Your name (optional)</label>
+    <input class="fi sub-name" id="sf-name" name="name" autocomplete="name" placeholder="Your name (optional)" maxlength="80">
+    <fieldset class="sub-opts"><legend class="m">SEND ME</legend>
+     <label><input type="checkbox" name="blogs" checked> <span>Blog notes</span></label>
+     <label><input type="checkbox" name="essays" checked> <span>Essays</span></label>
+    </fieldset>
+    <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <label class="sub-consent"><input type="checkbox" name="consent" required> <span>Yes, email me about new posts. I can unsubscribe any time and my email is used for nothing else.</span></label>
+    <div class="msg" role="status" aria-live="polite"></div>
+   </div>
+   <div class="sub-ok" role="status"><div class="c">You're on the list.</div><p>Thanks. Next post lands in your inbox.</p></div>
+  </form>
+ </div>
+</section>

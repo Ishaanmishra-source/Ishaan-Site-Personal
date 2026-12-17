@@ -1,0 +1,298 @@
+<!doctype html><html lang="en"{{html_attrs}}><head>{{> head}}
+<style>
+/* ---------- journey ---------- */
+.jr{padding:100px 24px 120px;position:relative;overflow:hidden}
+.jr-ghost{position:absolute;left:0;top:70px;font-size:26vw;line-height:.8;color:transparent;-webkit-text-stroke:1px color-mix(in srgb,var(--rd) 40%,transparent);white-space:nowrap;will-change:transform;pointer-events:none}
+.jr-head{position:relative;display:grid;grid-template-columns:1fr auto;gap:20px;align-items:end;margin-bottom:70px}
+.jr-head h2{font-size:clamp(64px,10vw,160px)}.jr-head p{max-width:42ch;margin-top:14px;color:color-mix(in srgb,var(--p) 80%,transparent)}
+.jr-count{font:700 clamp(40px,6vw,92px)/.9 var(--c);color:var(--l);text-align:right}.jr-count small{display:block;font:400 11px var(--m);color:var(--p);opacity:.7;margin-top:6px}
+.jr-track{position:relative;max-width:1180px;margin:0 auto}
+.jr-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.jr-base{fill:none;stroke:color-mix(in srgb,var(--p) 30%,transparent);stroke-width:2;stroke-dasharray:3 9}
+.jr-prog{fill:none;stroke:var(--rd);stroke-width:5;stroke-linecap:round;filter:drop-shadow(0 0 7px color-mix(in srgb,var(--rd) 70%,transparent))}
+.jr-dot{position:absolute;left:0;top:0;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:var(--l);border:3px solid var(--k);box-shadow:0 0 0 7px color-mix(in srgb,var(--l) 35%,transparent);z-index:3;pointer-events:none;will-change:transform}
+.jr-list{list-style:none;position:relative;z-index:2}
+.jr-i{display:grid;grid-template-columns:1fr 110px 1fr;align-items:center;min-height:380px;position:relative}
+.jr-node{grid-column:2;grid-row:1;justify-self:center;width:66px;height:66px;border-radius:50%;border:3px solid var(--p);background:var(--k);display:grid;place-items:center;font:700 15px var(--m);color:var(--p);z-index:2;transition:background .4s,color .4s,transform .5s cubic-bezier(.2,1.6,.4,1),border-color .4s}
+.jr-i.on .jr-node{background:var(--rd);color:var(--k);border-color:var(--rd);transform:scale(1.18) rotate(10deg)}
+.jr-card{grid-row:1;width:min(100%,470px);background:var(--p);color:var(--k);padding:22px 24px 24px;border:1px solid var(--p);box-shadow:8px 8px 0 var(--rd);opacity:0;transform:translateY(50px) rotate(var(--rot,2deg));transition:opacity .6s,transform .8s cubic-bezier(.2,.9,.3,1.2)}
+.jr-i.on .jr-card{opacity:1;transform:rotate(var(--rot,-1deg))}
+.jr-i:nth-child(odd) .jr-card{grid-column:1;justify-self:end;--rot:-1.2deg}.jr-i:nth-child(even) .jr-card{grid-column:3;justify-self:start;--rot:1.2deg}
+.jr-yr{grid-row:1;font-size:clamp(70px,9.5vw,150px);color:transparent;-webkit-text-stroke:1.5px var(--p);opacity:.3;transition:.6s;white-space:nowrap}
+.jr-i:nth-child(odd) .jr-yr{grid-column:3;justify-self:start;padding-left:20px}.jr-i:nth-child(even) .jr-yr{grid-column:1;justify-self:end;padding-right:20px}
+.jr-i.on .jr-yr{color:var(--rd);-webkit-text-stroke-color:var(--rd);opacity:1}
+.jr-tag{display:inline-block;font:700 10px var(--m);letter-spacing:.08em;padding:4px 9px;border:1px solid var(--k);margin-bottom:10px;text-transform:uppercase}
+.jr-tag.edu{background:var(--b);color:#fff;border-color:var(--b)}.jr-tag.work{background:var(--l)}.jr-tag.now{background:var(--r);color:var(--rt);border-color:var(--r)}
+.jr-card h3{font-size:34px;margin-bottom:6px}.jr-card .m{display:block;opacity:.75;margin-bottom:10px}
+.jr-card ul{padding-left:18px;font-size:14.5px}.jr-card li{margin-bottom:5px}
+.jr-when{display:none;font:700 11px var(--m);opacity:.7}
+.jr-end{position:relative;z-index:2;text-align:center;margin-top:10px}.jr-end .btn{background:var(--l);border-color:var(--p);box-shadow:5px 5px 0 var(--p)}
+/* ---------- skills pool ---------- */
+.pool{background:var(--b);color:#fff;padding:90px 24px 80px;position:relative;overflow:hidden}
+.pool h2{font-size:clamp(64px,10vw,160px)}.pool h2 .s{color:var(--l)}
+.pool-top{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-end}.pool-top p{max-width:42ch}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+.legend button{display:flex;gap:8px;align-items:center;font:700 11px var(--m);text-transform:uppercase;color:#fff;border:1px solid #fff;border-radius:30px;padding:7px 12px;background:transparent;cursor:pointer;transition:.15s}
+.legend button i{width:12px;height:12px;border-radius:50%;background:var(--bg);border:1px solid #fff}
+.legend button:hover,.legend button[aria-pressed=true]{background:#fff;color:var(--b)}
+.pool-box{position:relative;height:clamp(540px,74vh,740px);margin-top:26px;border:2px solid #fff;border-radius:28px;overflow:hidden;background:radial-gradient(circle at 18% 18%,#ffffff2e,transparent 42%),radial-gradient(circle at 82% 78%,#0005,transparent 55%),color-mix(in srgb,var(--b) 88%,#000);box-shadow:inset 0 0 90px #0007;touch-action:pan-y;cursor:crosshair}
+#rip{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pool-hint{position:absolute;left:18px;bottom:14px;font:700 11px var(--m);opacity:.75;pointer-events:none;text-transform:uppercase;z-index:1}
+.pb{position:absolute;left:0;top:0;width:var(--s);height:var(--s);will-change:transform;z-index:1;--bg:var(--p);--fg:var(--k);transition:opacity .25s,filter .25s}
+.pb.dim{opacity:.18;filter:grayscale(.6)}
+.pb:hover,.pb.show{z-index:5}
+.pb-in{position:absolute;inset:0;border-radius:50%;background:var(--bg);color:var(--fg);display:grid;place-items:center;border:2px solid var(--k);box-shadow:inset -7px -9px 0 #0003,inset 6px 7px 0 #fff5,4px 6px 0 #0006;transition:transform .25s cubic-bezier(.2,1.6,.4,1)}
+.pb-in:after{content:"";position:absolute;left:18%;top:13%;width:26%;height:15%;border-radius:50%;background:#fff;opacity:.5;transform:rotate(-30deg)}
+.pb:hover .pb-in,.pb.show .pb-in{transform:scale(1.2)}
+.pb svg{width:46%;height:46%;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pb .mono{font:700 calc(var(--s)*.26)/1 var(--m)}
+.pb.cert{--s:124px}.pb.cert .pb-in{border-radius:0;border:0;clip-path:polygon(50% 0,59% 10%,71% 6%,76% 18%,89% 19%,89% 32%,100% 39%,94% 50%,100% 61%,89% 68%,89% 81%,76% 82%,71% 94%,59% 90%,50% 100%,41% 90%,29% 94%,24% 82%,11% 81%,11% 68%,0 61%,6% 50%,0 39%,11% 32%,11% 19%,24% 18%,29% 6%,41% 10%);box-shadow:none;background:var(--bg)}
+.pb.cert .pb-in:after{display:none}.pb.cert svg{width:38%;height:38%}
+.pb.cert .yr{position:absolute;bottom:20%;font:700 10px var(--m)}
+.pb.cert{filter:drop-shadow(4px 5px 0 #0007)}
+.pb-n{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translate(-50%,6px) scale(.92);opacity:0;pointer-events:none;white-space:nowrap;background:var(--k);color:var(--p);border:1px solid var(--p);padding:7px 11px;font:700 11px var(--m);transition:.18s;text-transform:none;z-index:6;max-width:260px}
+.pb-n small{display:block;font-size:10px;opacity:.75;font-weight:400}
+.pb:hover .pb-n,.pb.show .pb-n{opacity:1;transform:translate(-50%,0) scale(1)}
+.pb.below .pb-n{bottom:auto;top:calc(100% + 8px)}.pb.lft .pb-n{left:0;transform:translate(0,6px) scale(.92)}.pb.lft:hover .pb-n,.pb.lft.show .pb-n{transform:none}.pb.rgt .pb-n{left:auto;right:0;transform:translate(0,6px) scale(.92)}.pb.rgt:hover .pb-n,.pb.rgt.show .pb-n{transform:none}
+.g-growth{--bg:var(--r);--fg:var(--rt)}.g-ops{--bg:var(--p);--fg:var(--k)}.g-analytics{--bg:var(--k);--fg:var(--l)}.g-aiqa{--bg:color-mix(in srgb,var(--p) 55%,var(--b));--fg:var(--k)}.g-finance{--bg:#fff;--fg:var(--b)}.g-cert{--bg:var(--l);--fg:var(--k)}
+.pool-static .pool-box{height:auto;padding:24px;display:flex;flex-wrap:wrap;gap:16px;justify-content:center}.pool-static .pb{position:relative;transform:none!important}
+/* ---------- hire ---------- */
+.hire{padding:80px 24px;background:var(--p)}
+.svc{border-top:1px solid var(--k)}
+.srow{display:grid;grid-template-columns:50px minmax(0,1.2fr) minmax(0,1fr) auto;gap:clamp(12px,2vw,30px);align-items:center;padding:22px 0;border-bottom:1px solid var(--k);position:relative;transition:padding .25s}
+.srow:before{content:"";position:absolute;inset:0 -24px;background:var(--r);transform:scaleX(0);transform-origin:left;transition:transform .35s cubic-bezier(.7,0,.2,1);z-index:-1}
+.srow:hover:before{transform:scaleX(1)}.srow:hover{padding-left:16px}.srow:hover h3,.srow:hover p,.srow:hover .m{color:var(--rt)}
+.srow h3{font-size:clamp(34px,5.4vw,84px)}.srow p{max-width:40ch}
+.srow a{font:700 12px var(--m);background:var(--l);color:var(--k);border:1px solid var(--k);padding:12px 16px;text-decoration:none;box-shadow:4px 4px 0 var(--k);white-space:nowrap}
+.hire{position:relative;z-index:0}
+@media(max-width:1000px){.srow{grid-template-columns:40px 1fr auto}.srow p{grid-column:2/3;grid-row:2}.srow a{grid-row:1/3;grid-column:3}}
+@media(max-width:820px){
+  .jr{padding:70px 16px 90px}.jr-head{grid-template-columns:1fr}.jr-count{text-align:left}
+  .jr-i{grid-template-columns:56px 1fr;min-height:0;padding:20px 0 50px;gap:0 12px}
+  .jr-node{grid-column:1;width:48px;height:48px;font-size:12px;align-self:start}
+  .jr-i:nth-child(n) .jr-card{grid-column:2;justify-self:stretch;width:auto}.jr-yr{display:none}.jr-when{display:block;margin-bottom:6px}
+  .pool{padding:60px 16px}.pool-box{height:560px}.pb.cert{--s:104px}
+  .hire{padding:56px 16px}
+  .srow{grid-template-columns:1fr;gap:10px}.srow p,.srow a{grid-column:auto;grid-row:auto}.srow a{justify-self:start}.srow:hover{padding-left:0}
+}
+</style></head><body data-sec="home">
+{{> nav}}
+<header class="hero"><div class="edge c" aria-hidden="true">СВОБОДА ✦ ЖИЛИ БЫЛИ</div>
+<div class="head"><div class="ghost c" aria-hidden="true">ПОРТФОЛИО<br>ПРОЕКТЫ</div>
+<div class="row m"><span>⊕ 28.61° N / 77.20° E<br>Delhi, India</span><span class="o" style="font-size:34px">open the folders ↓</span></div>
+<h1 class="c">Ishan<span class="s">Mishra</span><span class="k">Operations × Growth</span></h1>
+<div class="cta"><a href="#work">See the work ↓</a><a class="alt" href="skins.html">Card skins →</a><a class="alt" href="{{resume}}" download>Résumé ↓</a></div>
+<div class="row"><p style="max-width:44ch">I’m a Business Associate at HYV Healthtech. I develop partnerships and channels, then build the internal tools that keep them running.</p><div><div class="bar"></div><small>IM–2026–DEL–0001 ⊕</small></div></div></div>
+<div class="face"><label title="Add your photo"><canvas id="cv0" width="360" height="450" role="img" aria-label="Halftone portrait"></canvas><b id="cap">FIG.01 — CLICK TO ADD PHOTO</b><input type="file" accept="image/*" id="up"></label>
+<svg viewBox="0 0 400 520" preserveAspectRatio="none" aria-hidden="true"><path d="M40 90C10 30 130 25 105 75S30 110 70 55M300 40l15 35 38-8-28 27 22 32-37-12-20 34v-40l-37-10 37-12zM30 440q30-35 50 0t50-5 55 8"/></svg>
+<span class="st y" style="left:14px;top:30%">hello!</span><span class="st burst y">intern →<br>full-time<br>in 2 months</span></div></header>
+<div class="tape tilt" aria-hidden="true"><div class="mq">⚠ CAUTION: PROCESS IN PROGRESS ✦ ПОРТФОЛИО ✦ B2B PARTNERSHIPS ✦ AUTOMATION ✦ CARD SKINS ✦ </div></div>
+
+<section class="man dark" id="about"><div class="wm g" aria-hidden="true">build it</div>
+<p class="quote">I <b>find the bottleneck</b>, turn it into a <span class="s">repeatable</span> process, and <span class="c">build the tool</span> that runs it.</p>
+<aside class="note m">NOTE TO READER:<br>AI helps me build. I validate and debug the work <u>before</u> it ships.</aside>
+<div class="col"><h3 class="c">Two months in</h3>I joined HYV as a Founder’s Office Intern and was promoted to full-time Business Associate within two months, after taking ownership of the customer inbox, partner applications and gifting outreach.</div>
+<div class="col"><h3 class="c">How I work</h3>Business data and market signals show me where a workflow is stuck. Python, SQL, Excel and dashboards help me fix it.</div>
+<div class="col"><h3 class="c">Side quest</h3>I also design card skins: original metro, debit and credit card stickers from Delhi. One sheet fits 12 cards for one price. <a href="skins.html"><b>See the page (soon) →</b></a></div></section>
+
+<section class="work" id="work"><h2 class="c">Selected <span class="s" style="text-transform:none">work</span></h2><p>Pull a tab to open its folder. Every card is real work, and the last one is my own shop.</p><div id="drawer"></div></section>
+
+<!-- JOURNEY -->
+<section class="jr dark" id="journey" aria-labelledby="jh">
+ <div class="jr-ghost c" id="jg" aria-hidden="true">Journey</div>
+ <div class="jr-head"><div><div class="m" style="margin-bottom:10px">03 // EDUCATION + EXPERIENCE</div><h2 class="c" id="jh">How I got <span class="s" style="text-transform:none">here</span></h2><p>Scroll. The line draws itself, in the order it happened.</p></div>
+  <div class="jr-count" id="jr-count" aria-hidden="true">00 / 06<small>STOPS REACHED</small></div></div>
+ <div class="jr-track" id="jr">
+  <svg class="jr-svg" aria-hidden="true"><path class="jr-base"/><path class="jr-prog"/></svg><div class="jr-dot" aria-hidden="true"></div>
+  <ol class="jr-list">
+   <li class="jr-i"><div class="jr-yr c" aria-hidden="true">2021</div><div class="jr-node" aria-hidden="true">01</div>
+    <article class="jr-card"><span class="jr-tag edu">Education</span><span class="jr-when">2021</span><h3 class="c">Class XII, Commerce</h3><span class="m">CBSE · Delhi</span><ul><li>Senior Secondary in Commerce, finished in 2021.</li></ul></article></li>
+   <li class="jr-i"><div class="jr-yr c" aria-hidden="true">2021–24</div><div class="jr-node" aria-hidden="true">02</div>
+    <article class="jr-card"><span class="jr-tag edu">Education</span><span class="jr-when">2021 – 2024</span><h3 class="c">B.B.A.</h3><span class="m">Guru Gobind Singh Indraprastha University · Delhi</span><ul><li>Bachelor of Business Administration, 2021 to 2024.</li><li>Alongside it: financial modelling, data analytics and digital marketing courses (see Skills).</li></ul></article></li>
+   <li class="jr-i"><div class="jr-yr c" aria-hidden="true">2022</div><div class="jr-node" aria-hidden="true">03</div>
+    <article class="jr-card"><span class="jr-tag work">Work</span><span class="jr-when">Jul – Oct 2022</span><h3 class="c">Operations Management Intern</h3><span class="m">Younglabs Innovations · Noida</span><ul><li>Streamlined operating and customer-support processes.</li><li>Automated invoice creation and delivery, customer deliverables and CRM workflows.</li></ul></article></li>
+   <li class="jr-i"><div class="jr-yr c" aria-hidden="true">2023</div><div class="jr-node" aria-hidden="true">04</div>
+    <article class="jr-card"><span class="jr-tag work">Work</span><span class="jr-when">Jul – Oct 2023</span><h3 class="c">Business Development Intern</h3><span class="m">Younglabs Innovations · Noida</span><ul><li>Managed lead workflows and daily sales against funnel and growth targets.</li><li>Reported weekly and monthly KPIs and ROI, flagging pipeline bottlenecks.</li></ul></article></li>
+   <li class="jr-i"><div class="jr-yr c" aria-hidden="true">Sep 2026</div><div class="jr-node" aria-hidden="true">05</div>
+    <article class="jr-card"><span class="jr-tag work">Work</span><span class="jr-when">Sep – Nov 2026</span><h3 class="c">Founder’s Office Intern</h3><span class="m">HYV Healthtech Pvt. Ltd. · Noida</span><ul><li>Took ownership of the customer inbox, partner applications and gifting outreach.</li></ul></article></li>
+   <li class="jr-i"><div class="jr-yr c" aria-hidden="true">Nov 2026</div><div class="jr-node" aria-hidden="true">06</div>
+    <article class="jr-card"><span class="jr-tag now">Now</span><span class="jr-when">Nov 2026 – present</span><h3 class="c">Business Associate</h3><span class="m">HYV Healthtech Pvt. Ltd. · full-time</span><ul><li>Promoted from intern in two months.</li><li>Own B2B partnerships, brand collaborations, channel expansion and marketplace growth.</li><li>Built the email automation, CRM utility and performance dashboard.</li></ul></article></li>
+  </ol>
+  <div class="jr-end"><a class="btn" href="{{resume}}" download>Download the résumé ↓</a> <a class="btn" href="#contact">Next chapter: you? →</a></div>
+ </div>
+</section>
+
+<!-- SKILLS POOL -->
+<section class="pool" id="skills" aria-labelledby="ph">
+ <div class="pool-top"><div><div class="m" style="margin-bottom:10px">04 // SKILLS + CERTIFICATES</div><h2 class="c" id="ph">The <span class="s" style="text-transform:none">pool</span></h2></div>
+  <p>Everything I work with, floating. Move through it and it moves back. Hover a bubble for its name.</p></div>
+ <div class="legend" id="legend" role="group" aria-label="Highlight a group"></div>
+ <div class="pool-box" id="pool" aria-hidden="true"><canvas id="rip"></canvas><div class="pool-hint">move your cursor through the water</div></div>
+ <ul class="sr" id="skill-list"></ul>
+</section>
+
+<!-- HIRE -->
+<section class="hire" id="hire"><h2 class="c">What I can <span class="s" style="text-transform:none">fix</span></h2><p class="m" style="margin:14px 0 36px">SMALL, SHARP PROJECTS. TELL ME THE MESS, I'LL TELL YOU THE QUOTE.</p><div class="svc" id="svc"></div></section>
+
+<!-- BLOGS (latest 3, filled by build.mjs from content/blogs) -->
+<section class="bl dark" id="blogs" aria-labelledby="bh">
+ <div class="bl-top"><div><div class="m" style="margin-bottom:10px">06 // BLOGS</div><h2 class="c" id="bh">Field <span class="s" style="text-transform:none">notes</span></h2></div><p>Short, practical write-ups from the inbox, the pipeline and the print shop. How I did it, what broke, what I'd do again.</p></div>
+{{latest_blogs}}
+ <p class="m bl-note"><a class="btn" href="blogs.html" style="margin:0">{{blogs_more}} →</a><span>LATEST 3 OF {{blog_count}}</span></p>
+</section>
+
+<!-- ESSAYS (latest 3, filled by build.mjs from content/essays) -->
+<section class="es" id="essays" aria-labelledby="eh">
+ <div class="es-top"><div><div class="m" style="margin-bottom:10px">07 // ESSAYS</div><h2 class="c" id="eh">Long <span class="s" style="text-transform:none">reads</span></h2></div><p>Slower thinking. Fewer posts, bigger ideas, about how work actually gets done and why most of it is badly designed.</p></div>
+ <div class="es-grid">
+{{latest_essays}}
+ </div>
+ <p class="m bl-note"><a class="btn" href="essays.html" style="margin:0">{{essays_more}} →</a><span>LATEST 3 OF {{essay_count}}</span></p>
+</section>
+
+{{> subscribe}}
+
+<footer id="contact"><div class="tape" aria-hidden="true"><div class="mq">CONTACT • <span class="hol">КОНТАКТЫ</span> • GET IN TOUCH • </div></div>
+<div class="end"><a href="https://linkedin.com/in/ishan-mish/" target="_blank" rel="noopener">LINKEDIN ↗</a><div class="sign"><div class="g">Let’s work</div><p class="s" style="font-size:44px">tell me what’s stuck.</p><button class="btn" id="copy">Copy email</button> <a class="btn" href="{{resume}}" download>Résumé ↓</a> <a class="m" href="mailto:itzishaanmishra@icloud.com">itzishaanmishra@icloud.com</a><div class="bar"></div><small>© 2026 ISHAN MISHRA — PRINTED ON THE INTERNET — КОНЕЦ</small></div><a href="mailto:itzishaanmishra@icloud.com">EMAIL ↗</a></div></footer>
+
+{{> scripts}}
+<script>
+/* ---------- drawer ---------- */
+const TX={
+heat:`<svg class="tx" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice"><defs><filter id="th" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".02" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="30"/><feGaussianBlur stdDeviation="2.2"/></filter><radialGradient id="tg1" cx=".35" cy=".35"><stop offset="0" style="stop-color:var(--l)"/><stop offset=".6" stop-color="#ff7a1a"/><stop offset="1" style="stop-color:var(--r)"/></radialGradient></defs><rect width="300" height="200" style="fill:var(--r)"/><g filter="url(#th)"><circle cx="80" cy="125" r="56" fill="url(#tg1)"/><path d="M170 100l32-56 14 48 52-24-28 48 36 32-56-4-10 48-24-42-48 18 26-40z" style="fill:var(--l);stroke:var(--b)" stroke-width="7"/><circle cx="255" cy="150" r="28" style="fill:var(--b)" opacity=".85"/></g></svg>`,
+ink:`<svg class="tx" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice"><defs><filter id="ti" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".02 .012" numOctaves="3" seed="9"/><feDisplacementMap in="SourceGraphic" scale="40"/></filter></defs><rect width="300" height="200" style="fill:var(--p)"/><g filter="url(#ti)" style="fill:var(--k)"><rect x="-20" y="8" width="140" height="30" rx="15"/><rect x="40" y="46" width="230" height="26" rx="13"/><rect x="-10" y="80" width="190" height="30" rx="15"/><rect x="100" y="118" width="220" height="26" rx="13"/><rect x="-20" y="152" width="200" height="30" rx="15"/></g></svg>`,
+acid:`<svg class="tx" viewBox="0 0 300 200" preserveAspectRatio="none"><defs><filter id="ta" x="0" y="-10%" width="100%" height="120%"><feTurbulence type="turbulence" baseFrequency=".0025 .42" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="64" xChannelSelector="R" yChannelSelector="G"/></filter><linearGradient id="tag" x1="0" x2="1"><stop offset="0" style="stop-color:var(--k)"/><stop offset=".3" style="stop-color:var(--l)"/><stop offset=".55" style="stop-color:var(--r)"/><stop offset=".8" style="stop-color:var(--l)"/><stop offset="1" style="stop-color:var(--k)"/></linearGradient></defs><rect width="300" height="200" style="fill:var(--k)"/><rect x="-30" y="-10" width="360" height="230" fill="url(#tag)" filter="url(#ta)"/></svg>`,
+satin:`<svg class="tx" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice"><defs><filter id="ts" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".011 .02" numOctaves="3" seed="12" result="n"/><feDiffuseLighting in="n" surfaceScale="9" diffuseConstant="1.25" lighting-color="#fff" result="d"><feDistantLight azimuth="225" elevation="48"/></feDiffuseLighting><feSpecularLighting in="n" surfaceScale="9" specularConstant="1.4" specularExponent="26" lighting-color="#fff" result="s"><feDistantLight azimuth="225" elevation="48"/></feSpecularLighting><feBlend in="SourceGraphic" in2="d" mode="multiply" result="m"/><feComposite in="s" in2="m" operator="arithmetic" k1="0" k2=".8" k3="1" k4="0"/></filter></defs><rect width="300" height="200" style="fill:var(--r)" filter="url(#ts)"/></svg>`,
+cobalt:`<svg class="tx" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice"><defs><filter id="tc" x="0" y="0" width="100%" height="100%"><feTurbulence type="turbulence" baseFrequency=".03" numOctaves="2" seed="6"/><feColorMatrix type="matrix" values="0 0 0 0 .96  0 0 0 0 .94  0 0 0 0 .88  9 0 0 0 -3.2"/></filter></defs><rect width="300" height="200" style="fill:var(--b)"/><rect width="300" height="200" filter="url(#tc)" opacity=".92"/></svg>`,
+chrome:`<svg class="tx" viewBox="0 0 300 200" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="tcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#8aa0b8"/><stop offset=".6" stop-color="#e7eef7"/><stop offset="1" stop-color="#4a5d78"/></linearGradient></defs><rect width="300" height="200" style="fill:var(--k)"/><rect x="14" y="12" width="272" height="8" rx="4" style="fill:var(--l)"/><g fill="url(#tcg)" style="stroke:var(--k)" stroke-width="1.5" stroke-linejoin="round"><path d="M215 60l10 30 32 2-25 19 9 31-26-18-26 18 9-31-25-19 32-2z"/><path d="M142 112l6 18 19 1-15 12 5 19-15-11-16 11 5-19-15-12 19-1z"/></g></svg>`};
+function tex(k,x){return TX[k].replace(/id="(\w+)"/g,(m,i)=>`id="${i}${x}"`).replace(/url\(#(\w+)\)/g,(m,i)=>`url(#${i}${x})`)}
+const P=[['a','Mailer engine','In-house email automation: cohort segmentation, variable send logic, reply tracking and anti-spam flagging.','send','acid'],
+['a','CRM + dashboard','Logs customer conversations with structured data, tracks CRM performance and keeps a remarketing-ready pipeline.','data','cobalt'],
+['g','Partner pipeline','HYV partnerships, from prospect research and qualification to applications and onboarding.','b2b','heat'],
+['g','Brand collabs','Brand collaborations, gifting outreach and channel expansion at HYV.','collab','satin'],
+['o','Sales reporting','Weekly and monthly KPI and ROI reports at Younglabs that flagged pipeline bottlenecks.','kpi','ink'],
+['o','Ops autopilot','Automated invoices, customer deliverables and CRM workflows at Younglabs.','auto','chrome'],
+['o','Valuation desk','Coursera training: DCF, comparable companies and Markowitz portfolio optimization.','dcf','cobalt'],
+['s','Card skins','My own shop: original metro, debit and credit card skins. One sheet, 12 cards, one price. Page is under construction.','skins','satin',1]];
+const CN={g:'Growth',a:'Automation',o:'Ops',s:'Shop'};
+const F=[['ALL','','color-mix(in srgb,var(--l) 22%,#e8c98e)'],['GROWTH','g','color-mix(in srgb,var(--r) 35%,#fff)'],['AUTOMATION','a','var(--b)','#fff'],['OPS','o','var(--r)','var(--rs)'],['SHOP','s','var(--l)']];
+$('#drawer').innerHTML=F.map(([n,k,c,t],i)=>`<div class="f${i?'':' open'}" style="--t:${c};--tc:${t||'#0E0E0E'};--x:${i*19}%"><button class="tab" id="t${i}" aria-expanded="${!i}" aria-controls="p${i}">${n}</button><div class="body" id="p${i}"><div class="clip"><div class="cards">${P.map((p,j)=>k&&p[0]!=k?'':`<article class="card"><div class="art"><span style="text-shadow:2px 2px 0 #000">${p[3]}</span>${p[5]?'<span class="soon">UNDER CONSTRUCTION</span>':''}</div><span class="tag">${CN[p[0]].toUpperCase()}</span><h3 class="c">${p[1]}</h3><p>${p[2]}</p>${p[5]?'<p style="margin-top:8px"><a href="skins.html"><b>Peek at the page →</b></a></p>':''}</article>`).join('')}</div></div></div></div>`).join('');
+$$('.card').forEach((c,i)=>{const p=P.find(x=>x[1]===c.querySelector('h3').textContent);c.querySelector('.art').insertAdjacentHTML('afterbegin',tex(p[4],'-c'+i))});
+const fs=[...document.querySelectorAll('.f')];
+fs.forEach(f=>{const b=f.querySelector('.tab');b.onclick=()=>{fs.forEach(o=>{o.classList.toggle('open',o==f);o.querySelector('.tab').setAttribute('aria-expanded',o==f)});setTimeout(()=>b.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}),620)}});
+
+/* ---------- halftone portrait ---------- */
+const x=$('#cv0').getContext('2d');let lastSrc=null;
+function dots(src){lastSrc=src;const cs=getComputedStyle(document.documentElement),paper=cs.getPropertyValue('--p').trim()||'#F4F1EA',ink=cs.getPropertyValue('--k').trim()||'#0E0E0E';
+const t=document.createElement('canvas');t.width=360;t.height=450;const g=t.getContext('2d',{willReadFrequently:true});g.fillStyle='#ddd';g.fillRect(0,0,360,450);
+if(src){const s=Math.max(360/src.width,450/src.height);g.drawImage(src,(360-src.width*s)/2,(450-src.height*s)/2,src.width*s,src.height*s)}else{g.fillStyle='#222';g.beginPath();g.ellipse(180,175,82,108,0,0,7);g.fill();g.fillRect(148,260,64,70);g.beginPath();g.ellipse(180,455,165,145,0,0,7);g.fill()}
+const d=g.getImageData(0,0,360,450).data;x.fillStyle=paper;x.fillRect(0,0,360,450);x.fillStyle=ink;
+for(let j=3;j<450;j+=6)for(let i=(j%12>5?6:3);i<360;i+=6){const q=(j*360+i)*4,l=(d[q]*.3+d[q+1]*.59+d[q+2]*.11)/255;x.beginPath();x.arc(i,j,(1-l)*4,0,7);x.fill()}}
+function load(u){const i=new Image;i.onload=()=>{dots(i);$('#cap').textContent='FIG.01 — I. MISHRA'};i.src=u}
+dots();document.addEventListener('themechange',()=>dots(lastSrc));
+(function(){const i=new Image;i.onload=()=>{dots(i);$('#cap').textContent='FIG.01 — I. MISHRA'};i.src='assets/portrait.jpg'})();
+try{const u=localStorage.getItem('face');u&&load(u)}catch(e){}
+$('#up').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader;r.onload=()=>{load(r.result);try{localStorage.setItem('face',r.result)}catch(e){}};r.readAsDataURL(f)};
+$('#copy').onclick=async e=>{try{await navigator.clipboard.writeText(EMAIL);e.target.textContent='Email copied'}catch(_){e.target.textContent=EMAIL}};
+
+/* ---------- services + mail links ---------- */
+const mailto='mailto:'+EMAIL;
+const SV=[['Partnership & channel setup','A repeatable B2B pipeline: who to approach, how to pitch, how to qualify, how to onboard. Built on what I run daily.','Partnership setup'],
+['Email & CRM automation','Segmented sends, reply tracking, spam-safe logic, and a CRM that actually gets filled in, built around the tools you already use.','Email/CRM automation'],
+['Dashboards & MIS','One page that shows what’s happening: sales, funnel, CRM performance. Clean data in, decisions out.','Dashboards / MIS'],
+['Ops bottleneck sprint','I find where the work gets stuck, fix it, and hand you the process as a checklist or a small tool.','Ops bottleneck sprint']];
+$('#svc').innerHTML=SV.map((v,i)=>`<div class="srow"><span class="m">0${i+1}</span><h3 class="c">${v[0]}</h3><p>${v[1]}</p><a href="${mailto}?subject=${encodeURIComponent('Quote request — '+v[2])}&body=${encodeURIComponent("Hi Ishan,\n\nHere's what I need:\n\nTimeline:\nBudget (rough):\n")}">Get a quote →</a></div>`).join('');
+
+/* ---------- journey: line draws on scroll ---------- */
+(function(){
+ const tr=$('#jr'),items=$$('#jr .jr-i'),svg=$('#jr .jr-svg'),base=$('#jr .jr-base'),prog=$('#jr .jr-prog'),dot=$('#jr .jr-dot'),cnt=$('#jr-count'),sec=$('#journey'),gh=$('#jg');
+ const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;let L=1,pts=[],H=1;
+ function build(){
+  const tb=tr.getBoundingClientRect(),W=tb.width;H=tb.height;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  const narrow=W<700;
+  pts=items.map(it=>{const r=it.querySelector('.jr-node').getBoundingClientRect();return{x:r.left+r.width/2-tb.left,y:r.top+r.height/2-tb.top}});
+  const amp=narrow?9:Math.min(120,W*.1);
+  let d=`M ${pts[0].x} 0 L ${pts[0].x} ${pts[0].y}`;
+  for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1],dy=b.y-a.y,dir=i%2?1:-1;d+=` C ${a.x+dir*amp} ${a.y+dy*.35} ${b.x-dir*amp} ${a.y+dy*.65} ${b.x} ${b.y}`}
+  const last=pts[pts.length-1];d+=` L ${last.x} ${last.y+60}`;
+  base.setAttribute('d',d);prog.setAttribute('d',d);L=prog.getTotalLength();prog.style.strokeDasharray=L;update()}
+ function pointAtY(target){let lo=0,hi=L;for(let i=0;i<16;i++){const m=(lo+hi)/2;if(prog.getPointAtLength(m).y<=target)lo=m;else hi=m}return lo}
+ function update(){
+  const tb=tr.getBoundingClientRect();let target=innerHeight*.55-tb.top;target=Math.max(0,Math.min(H,target));
+  const len=reduce?L:pointAtY(target);prog.style.strokeDashoffset=L-len;const pt=prog.getPointAtLength(len);dot.style.transform=`translate(${pt.x}px,${pt.y}px)`;
+  let on=0;items.forEach((it,i)=>{const a=reduce||pt.y>=pts[i].y-14;it.classList.toggle('on',a);if(a)on=i+1});
+  cnt.firstChild.nodeValue=String(on).padStart(2,'0')+' / '+String(items.length).padStart(2,'0');
+  const sr=sec.getBoundingClientRect();gh.style.transform=`translateX(${(-sr.top*.35).toFixed(0)}px)`}
+ let tick=false;const req=()=>{if(!tick){tick=true;requestAnimationFrame(()=>{tick=false;update()})}};
+ addEventListener('scroll',req,{passive:true});addEventListener('resize',()=>{build()});
+ build();addEventListener('load',build);document.fonts&&document.fonts.ready.then(build);
+})();
+
+/* ---------- skills pool ---------- */
+(function(){
+ const box=$('#pool');if(!box)return;
+ const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const IC={
+  rings:'<circle cx="8" cy="12" r="5"/><circle cx="16" cy="12" r="5"/>',
+  star:'<path d="M12 3l2.7 6 6.3.6-4.8 4.3 1.5 6.3L12 17l-5.7 3.2 1.5-6.3L3 9.6l6.3-.6z"/>',
+  expand:'<path d="M4 12h8l6-6M12 12l6 6M18 6h3M18 18h3"/>',
+  store:'<path d="M4 9l2-5h12l2 5M4 9v11h16V9M9 20v-6h6v6"/>',
+  funnel:'<path d="M3 4h18l-7 9v6l-4 2v-8z"/>',
+  userplus:'<circle cx="10" cy="8" r="3.5"/><path d="M3.5 20c0-4 3-6 6.5-6M18 8v6M15 11h6"/>',
+  crm:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M14 10h4M14 14h4M6 16c1-2 5-2 6 0"/>',
+  bars:'<path d="M5 20V10M12 20V4M19 20v-7"/>',
+  flow:'<rect x="3" y="4" width="7" height="5" rx="1"/><rect x="14" y="15" width="7" height="5" rx="1"/><path d="M6.5 9v3h11v3"/>',
+  grid:'<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="4"/><rect x="13" y="10" width="7" height="10"/><rect x="4" y="13" width="7" height="7"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 7 9-7"/>',
+  check:'<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>',
+  flask:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>',
+  bug:'<ellipse cx="12" cy="14" rx="5" ry="6"/><path d="M9 8a3 3 0 0 1 6 0M4 12h3M17 12h3M4 18h3M17 18h3M12 8v12"/>',
+  scale:'<path d="M12 4v16M5 8h14M5 8l-3 7h6zM19 8l-3 7h6z"/>',
+  pie:'<circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/>',
+  seal:'<circle cx="12" cy="10" r="5"/><path d="M8.5 14L7 21l5-3 5 3-1.5-7"/>',
+  chart:'<path d="M4 20V4M4 20h16M8 16l4-5 3 3 5-7"/>'};
+ const D=[
+  ['B2B partnerships','growth',{i:'rings'}],['Brand collaborations','growth',{i:'star'}],['Channel expansion','growth',{i:'expand'}],['Marketplace growth','growth',{i:'store'}],
+  ['Lead pipeline','ops',{i:'funnel'}],['Partner onboarding','ops',{i:'userplus'}],['CRM management','ops',{i:'crm'}],['MIS reporting','ops',{i:'bars'}],['Process design','ops',{i:'flow'}],
+  ['Python','analytics',{t:'Py'}],['SQL','analytics',{t:'SQL'}],['Advanced Excel','analytics',{t:'fx'}],['Dashboards','analytics',{i:'grid'}],['Email automation','analytics',{i:'mail'}],
+  ['Output validation','aiqa',{i:'check'}],['Testing','aiqa',{i:'flask'}],['Debugging','aiqa',{i:'bug'}],
+  ['DCF modelling','finance',{t:'DCF'}],['Comparable companies','finance',{i:'scale'}],['Markowitz optimisation','finance',{i:'pie'}],['Financial ratios','finance',{t:'%'}],
+  ['Data Analytics & Visualization Track','cert',{i:'chart',y:'2022',s:'Coursera'}],['Financial Modeling & Valuation Series','cert',{i:'seal',y:'2022',s:'Coursera'}],['Fundamentals of Digital Marketing','cert',{i:'seal',y:'2020',s:'Google Digital Unlocked'}]];
+ const GN={growth:'Growth',ops:'Operations',analytics:'Analytics',aiqa:'AI + QA',finance:'Finance',cert:'Certificates'};
+ $('#skill-list').innerHTML=D.map(d=>`<li>${d[0]}${d[2].s?' — '+d[2].s+' '+d[2].y:''}</li>`).join('');
+ $('#legend').innerHTML=Object.keys(GN).map(k=>`<button type="button" aria-pressed="false" data-g="${k}" class="g-${k}"><i></i>${GN[k]}</button>`).join('');
+ const small=innerWidth<700,sc=small?.8:1;
+ const B=D.map((d,i)=>{const cert=d[1]==='cert',s=cert?(small?104:124):(d[2].t&&d[2].t.length>2?88:84)*sc;
+  const el=document.createElement('div');el.className='pb g-'+d[1]+(cert?' cert':'');el.style.setProperty('--s',s+'px');el.dataset.g=d[1];
+  el.innerHTML=`<div class="pb-in">${d[2].i?`<svg viewBox="0 0 24 24">${IC[d[2].i]}</svg>`:`<span class="mono">${d[2].t}</span>`}${cert?`<span class="yr">${d[2].y}</span>`:''}</div><span class="pb-n">${d[0]}${d[2].s?`<small>${d[2].s} · ${d[2].y}</small>`:`<small>${GN[d[1]]}</small>`}</span>`;
+  box.appendChild(el);return{el,r:s/2,x:0,y:0,vx:0,vy:0,ph:Math.random()*6.28,hold:false,g:d[1]}});
+ let W=0,Hh=0;
+ function size(){const r=box.getBoundingClientRect();W=r.width;Hh=r.height;rc.width=W*dpr;rc.height=Hh*dpr;rc.style.width=W+'px';rc.style.height=Hh+'px';rx.setTransform(dpr,0,0,dpr,0,0);B.forEach(b=>{b.x=Math.min(Math.max(b.x,b.r),W-b.r);b.y=Math.min(Math.max(b.y,b.r),Hh-b.r)})}
+ const rc=$('#rip'),rx=rc.getContext('2d'),dpr=Math.min(2,devicePixelRatio||1);size();
+ // spread out at start
+ B.forEach((b,i)=>{for(let k=0;k<60;k++){b.x=b.r+Math.random()*(W-2*b.r);b.y=b.r+Math.random()*(Hh-2*b.r);if(B.slice(0,i).every(o=>Math.hypot(o.x-b.x,o.y-b.y)>o.r+b.r+6))break}b.vx=(Math.random()-.5)*.6;b.vy=(Math.random()-.5)*.6});
+ const place=()=>B.forEach(b=>{b.el.style.transform=`translate(${(b.x-b.r).toFixed(1)}px,${(b.y-b.r).toFixed(1)}px)`});place();
+ if(reduce){box.parentElement.classList.add('pool-static');box.removeAttribute('aria-hidden');B.forEach(b=>b.el.style.transform='');}
+ let mx=-999,my=-999,rings=[],lastR=0,last=performance.now(),vis=true;
+ function pos(e){const r=box.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top;const n=performance.now();if(n-lastR>70&&!reduce){lastR=n;rings.push({x:mx,y:my,r:4,a:.55})}}
+ box.addEventListener('pointermove',pos);box.addEventListener('pointerdown',e=>{pos(e);if(!reduce)for(let k=0;k<3;k++)rings.push({x:mx,y:my,r:4-k*14,a:.8})});
+ box.addEventListener('pointerleave',()=>{mx=my=-999});
+ B.forEach(b=>{b.el.addEventListener('mouseenter',()=>{b.hold=true;b.el.classList.toggle('below',b.y<80);b.el.classList.toggle('lft',b.x<110);b.el.classList.toggle('rgt',b.x>W-110)});b.el.addEventListener('mouseleave',()=>{b.hold=false});
+  b.el.addEventListener('click',()=>{const on=!b.el.classList.contains('show');B.forEach(o=>o.el.classList.remove('show'));b.el.classList.toggle('below',b.y<80);b.el.classList.toggle('lft',b.x<110);b.el.classList.toggle('rgt',b.x>W-110);b.el.classList.toggle('show',on)})});
+ $('#legend').addEventListener('click',e=>{const bt=e.target.closest('button');if(!bt)return;const on=bt.getAttribute('aria-pressed')!=='true';$$('#legend button').forEach(x=>x.setAttribute('aria-pressed','false'));bt.setAttribute('aria-pressed',on);B.forEach(b=>b.el.classList.toggle('dim',on&&b.g!==bt.dataset.g))});
+ let amb=0;
+ function frame(now){requestAnimationFrame(frame);if(!vis||reduce)return;const dt=Math.min(32,now-last)/16;last=now;
+  if(now-amb>2400){amb=now;rings.push({x:Math.random()*W,y:Math.random()*Hh,r:4,a:.25})}
+  B.forEach(b=>{b.vx+=Math.sin(now*.0007+b.ph)*.012*dt;b.vy+=Math.cos(now*.0009+b.ph*1.3)*.012*dt;
+   const dx=b.x-mx,dy=b.y-my,d=Math.hypot(dx,dy),R=190;if(d<R&&d>.1){let f=(1-d/R);f=f*f*1.1;if(d<b.r)f*=.1;b.vx+=dx/d*f*dt;b.vy+=dy/d*f*dt}
+   const dm=b.hold?.88:.987;b.vx*=dm;b.vy*=dm;const sp=Math.hypot(b.vx,b.vy);if(sp>3.2){b.vx*=3.2/sp;b.vy*=3.2/sp}
+   b.x+=b.vx*dt;b.y+=b.vy*dt;
+   if(b.x<b.r){b.x=b.r;b.vx=Math.abs(b.vx)*.8}else if(b.x>W-b.r){b.x=W-b.r;b.vx=-Math.abs(b.vx)*.8}
+   if(b.y<b.r){b.y=b.r;b.vy=Math.abs(b.vy)*.8}else if(b.y>Hh-b.r){b.y=Hh-b.r;b.vy=-Math.abs(b.vy)*.8}});
+  for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],c=B[j],dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy),m=a.r+c.r+2;if(d<m&&d>.01){const o=(m-d)/2,nx=dx/d,ny=dy/d;a.x-=nx*o;a.y-=ny*o;c.x+=nx*o;c.y+=ny*o;const rv=(c.vx-a.vx)*nx+(c.vy-a.vy)*ny;if(rv<0){a.vx+=nx*rv*.5;a.vy+=ny*rv*.5;c.vx-=nx*rv*.5;c.vy-=ny*rv*.5}}}
+  place();
+  rx.clearRect(0,0,W,Hh);rings=rings.filter(r=>r.a>.01);rings.forEach(r=>{r.r+=2.2*dt;r.a*=.965;rx.beginPath();rx.arc(r.x,r.y,Math.max(0,r.r),0,6.283);rx.strokeStyle=`rgba(255,255,255,${r.a})`;rx.lineWidth=2;rx.stroke()})}
+ new IntersectionObserver(es=>es.forEach(e=>vis=e.isIntersecting),{threshold:0}).observe(box);
+ addEventListener('resize',size);requestAnimationFrame(frame);
+})();
+</script></body></html>

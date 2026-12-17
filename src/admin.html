@@ -1,0 +1,126 @@
+<!doctype html><html lang="en"{{html_attrs}}><head>{{> head}}
+<style>
+.ad{padding:40px 24px 120px;max-width:1200px;margin:0 auto}
+.ad h1{font-size:clamp(48px,8vw,100px);margin:10px 0 24px}
+.ad-login{max-width:460px;border:2px solid var(--p);padding:22px;display:grid;gap:12px}
+.ad-login label{font:700 11px var(--m);text-transform:uppercase}
+.ad-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 22px}
+.ad-tabs button{font:700 12px var(--m);text-transform:uppercase;padding:10px 14px;border:2px solid var(--p);background:transparent;color:var(--p);cursor:pointer}
+.ad-tabs button[aria-pressed=true]{background:var(--l);color:var(--k);border-color:var(--l)}
+.ad-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:26px}
+.ad-stat{border:1px solid color-mix(in srgb,var(--p) 50%,transparent);padding:16px}.ad-stat b{display:block;font:700 54px/1 var(--c);color:var(--rd)}.ad-stat span{font:11px var(--m);text-transform:uppercase}
+.ad-tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.ad-tools .btn,.ad-b{font:700 11px var(--m);text-transform:uppercase;background:var(--l);color:var(--k);border:1px solid var(--p);padding:9px 12px;cursor:pointer;box-shadow:3px 3px 0 var(--p)}
+.ad-b.del{background:#ff5a4d;color:#150000}
+.ad-wrap{overflow-x:auto;border:1px solid color-mix(in srgb,var(--p) 40%,transparent)}
+.ad table{border-collapse:collapse;width:100%;font:12px/1.4 var(--m)}
+.ad th,.ad td{text-align:left;padding:10px 12px;border-bottom:1px solid color-mix(in srgb,var(--p) 25%,transparent);vertical-align:top}
+.ad th{text-transform:uppercase;background:color-mix(in srgb,var(--p) 10%,transparent);position:sticky;top:0}
+.ad td.w{max-width:420px;white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.45 Inter,sans-serif}
+.ad .hid{opacity:.45}
+.ad .msg{margin-top:10px}
+.ad .fi{background:var(--p);color:var(--k)}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin:14px 0 20px}
+.pal button{display:grid;gap:8px;text-align:left;font:700 12px var(--m);color:#0E0E0E;background:#F4F1EA;border:3px solid transparent;padding:10px;cursor:pointer}
+.pal button small{font:400 10px/1.3 var(--m);opacity:.7}
+.pal .sw{display:flex;height:26px;border:1px solid #0E0E0E}.pal .sw i{flex:1}
+.pal button[aria-pressed=true]{border-color:var(--l);box-shadow:0 0 0 2px #0E0E0E}
+.pal .live{display:inline-block;background:#0E0E0E;color:#FFE500;padding:2px 6px;margin-left:6px;font-size:9px}
+.ad-opt{display:flex;gap:10px;align-items:center;font:700 13px var(--m);margin:6px 0 16px}.ad-opt input{width:20px;height:20px;accent-color:var(--l)}
+</style></head>
+<body data-sec="" class="pg-admin dark">
+<main class="ad">
+ <div class="m">ADMIN · PRIVATE</div>
+ <h1 class="c">Control room</h1>
+
+ <form class="ad-login" id="login">
+  <label for="tok">Admin token (the ADMIN_TOKEN secret you set in Cloudflare)</label>
+  <input class="fi" id="tok" type="password" autocomplete="current-password" required>
+  <button class="ad-b" type="submit">Open</button>
+  <div class="msg" id="lmsg" role="status" aria-live="polite"></div>
+ </form>
+
+ <section id="app" hidden>
+  <div class="ad-tabs" role="group" aria-label="Sections">
+   <button type="button" data-v="overview" aria-pressed="true">Overview</button>
+   <button type="button" data-v="look" aria-pressed="false">Site look</button>
+   <button type="button" data-v="subscribers" aria-pressed="false">Mailing list</button>
+   <button type="button" data-v="comments" aria-pressed="false">Comments</button>
+   <button type="button" data-v="waitlist" aria-pressed="false">Sticker waitlist</button>
+   <button type="button" id="logout" aria-pressed="false">Log out</button>
+  </div>
+  <div id="view"></div>
+  <div class="msg" id="amsg" role="status" aria-live="polite"></div>
+ </section>
+</main>
+<script src="{{base}}assets/config.js"></script>
+<script>
+(function(){
+  const $=s=>document.querySelector(s);
+  const KEY='adm';let tok='';try{tok=sessionStorage.getItem(KEY)||''}catch(e){}
+  const E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  async function api(view,opts){
+    const r=await fetch('/api/admin'+(view?('?view='+view):''),Object.assign({headers:{authorization:'Bearer '+tok,'content-type':'application/json'}},opts||{}));
+    if(r.status===401)throw new Error('Wrong token.');
+    if(r.status===503)throw new Error('ADMIN_TOKEN is not set on the server yet. See the README.');
+    if(!r.ok)throw new Error('Server error '+r.status);
+    return r.json();
+  }
+  const csv=(rows,cols)=>[cols.join(','),...rows.map(r=>cols.map(c=>'"'+String(r[c]??'').replace(/"/g,'""')+'"').join(','))].join('\n');
+  function download(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+  const unsub=t=>location.origin+'/unsubscribe.html?t='+t;
+  const V={
+    async overview(){
+      const d=await api('overview');
+      return `<div class="ad-stats">${[['Subscribers',d.subscribers],['Want blog notes',d.blogs],['Want essays',d.essays],['Comments',d.comments],['Sticker waitlist',d.waitlist]].map(x=>`<div class="ad-stat"><b>${E(x[1])}</b><span>${x[0]}</span></div>`).join('')}</div>
+      <h2 class="c" style="font-size:34px;margin:10px 0">Reactions by post</h2>
+      <div class="ad-wrap"><table><thead><tr><th>Post</th><th>Likes</th><th>Dislikes</th><th>Comments</th></tr></thead><tbody>${d.posts.map(p=>`<tr><td>${E(p.slug)}</td><td>${p.likes}</td><td>${p.dislikes}</td><td>${p.comments}</td></tr>`).join('')||'<tr><td colspan="4">Nothing yet.</td></tr>'}</tbody></table></div>`;
+    },
+    async subscribers(){
+      const d=await api('subscribers');window._rows=d.rows;
+      return `<div class="ad-tools"><button class="ad-b" data-csv="all">Export all (CSV)</button><button class="ad-b" data-csv="blogs">Export blog list</button><button class="ad-b" data-csv="essays">Export essay list</button><span class="m">${d.rows.filter(r=>r.status==='active').length} active of ${d.rows.length}. The CSV includes each person's personal unsubscribe link for mail merge.</span></div>
+      <div class="ad-wrap"><table><thead><tr><th>Email</th><th>Name</th><th>Blogs</th><th>Essays</th><th>Status</th><th>From</th><th>Joined</th><th></th></tr></thead><tbody>${d.rows.map(r=>`<tr class="${r.status==='active'?'':'hid'}"><td>${E(r.email)}</td><td>${E(r.name)}</td><td>${r.blogs?'yes':''}</td><td>${r.essays?'yes':''}</td><td>${E(r.status)}</td><td>${E(r.source)}</td><td>${E(r.created_at)}</td><td><button class="ad-b del" data-act="delete_subscriber" data-id="${r.id}">Delete</button></td></tr>`).join('')||'<tr><td colspan="8">Nobody yet.</td></tr>'}</tbody></table></div>`;
+    },
+    async comments(){
+      const d=await api('comments');
+      return `<div class="ad-wrap"><table><thead><tr><th>Post</th><th>Name</th><th>Comment</th><th>When</th><th></th></tr></thead><tbody>${d.rows.map(r=>`<tr class="${r.hidden?'hid':''}"><td>${E(r.slug)}</td><td>${E(r.name)}</td><td class="w">${E(r.body)}</td><td>${E(r.created_at)}</td><td><button class="ad-b" data-act="${r.hidden?'show_comment':'hide_comment'}" data-id="${r.id}">${r.hidden?'Show':'Hide'}</button> <button class="ad-b del" data-act="delete_comment" data-id="${r.id}">Delete</button></td></tr>`).join('')||'<tr><td colspan="5">No comments yet.</td></tr>'}</tbody></table></div>`;
+    },
+    async look(){
+      const d=await api('settings');const C=window.SITE_CFG||{palettes:[]};
+      const live=d.palette||C.defaultPalette;sel=live;
+      const sw=d.switcher===undefined?(document.documentElement.dataset.switcher!=='0'):d.switcher==='1';
+      return `<p class="m">Pick the colours the whole site uses. Click a card to preview it on this page, then press <b>Make live</b>. Visitors see it within about a minute.</p>
+      <div class="pal" id="pal">${C.palettes.map(p=>`<button type="button" data-pal="${E(p.id)}" aria-pressed="${p.id===live}"><span>${E(p.name)}${p.tonal?' · tonal':''}${p.id===live?'<span class="live">LIVE</span>':''}</span><span class="sw">${p.sw.map(c=>`<i style="background:${c}"></i>`).join('')}</span><small>${E(p.note)}</small></button>`).join('')}</div>
+      <label class="ad-opt"><input type="checkbox" id="sw" ${sw?'checked':''}> Let visitors switch palettes themselves (the PALETTE button)</label>
+      <div class="ad-tools"><button class="ad-b" id="save-look">Make live for everyone</button><button class="ad-b" id="reset-look">Reset to the defaults in the code</button></div>`;
+    },
+    async waitlist(){
+      const d=await api('waitlist');window._rows=d.rows;
+      return `<div class="ad-tools"><button class="ad-b" data-csv="waitlist">Export (CSV)</button><span class="m">${d.rows.length} sign-ups, oldest first. The first 50 get the free sticker.</span></div>
+      <div class="ad-wrap"><table><thead><tr><th>#</th><th>Name</th><th>Contact</th><th>App</th><th>Design</th><th>Price</th><th>Joined</th></tr></thead><tbody>${d.rows.map((r,i)=>`<tr><td>${i+1}</td><td>${E(r.name)}</td><td>${E(r.contact_type)}: ${E(r.contact_value)}</td><td>${E(r.other_app)}</td><td>${E(r.design)}</td><td>${E(r.price)}</td><td>${E(r.created_at)}</td></tr>`).join('')||'<tr><td colspan="7">Nobody yet.</td></tr>'}</tbody></table></div>`;
+    }
+  };
+  let cur='overview',sel='';
+  async function show(v,keep){cur=v;if(!keep)$('#amsg').textContent='';document.querySelectorAll('.ad-tabs button[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));
+    $('#view').innerHTML='<p class="m">Loading…</p>';
+    try{$('#view').innerHTML=await V[v]()}catch(e){$('#view').innerHTML='';$('#amsg').className='msg err';$('#amsg').textContent=e.message;if(/token/i.test(e.message))logout()}}
+  function logout(){tok='';try{sessionStorage.removeItem(KEY)}catch(e){}$('#app').hidden=true;$('#login').hidden=false}
+  $('#login').addEventListener('submit',async e=>{e.preventDefault();tok=$('#tok').value.trim();const m=$('#lmsg');m.className='msg';m.textContent='';
+    try{await api('overview');try{sessionStorage.setItem(KEY,tok)}catch(_){}$('#login').hidden=true;$('#app').hidden=false;show('overview')}catch(err){m.className='msg err';m.textContent=err.message}});
+  $('.ad-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='logout')return logout();show(b.dataset.v)});
+  $('#view').addEventListener('click',async e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.pal){sel=b.dataset.pal;document.documentElement.dataset.theme=sel;document.querySelectorAll('#pal button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));return}
+    if(b.id==='save-look'){try{await api('',{method:'POST',body:JSON.stringify({action:'set_setting',key:'palette',value:sel})});await api('',{method:'POST',body:JSON.stringify({action:'set_setting',key:'switcher',value:$('#sw').checked?'1':'0'})});$('#amsg').className='msg ok';$('#amsg').textContent='Saved. The new look is live (give it up to a minute to reach every visitor).';show('look',true)}catch(err){$('#amsg').className='msg err';$('#amsg').textContent=err.message}return}
+    if(b.id==='reset-look'){if(!confirm('Go back to the palette and picker settings that are in the code?'))return;try{await api('',{method:'POST',body:JSON.stringify({action:'reset_settings'})});$('#amsg').className='msg ok';$('#amsg').textContent='Reset. Reload the page to see the defaults.';show('look',true)}catch(err){$('#amsg').className='msg err';$('#amsg').textContent=err.message}return}
+    if(b.dataset.csv){const rows=window._rows||[];
+      if(cur==='waitlist')return download('waitlist.csv',csv(rows,['name','contact_type','contact_value','other_app','design','price','created_at']));
+      const f=rows.filter(r=>r.status==='active'&&(b.dataset.csv==='all'||r[b.dataset.csv])).map(r=>Object.assign({},r,{unsubscribe_link:unsub(r.token)}));
+      return download('subscribers-'+b.dataset.csv+'.csv',csv(f,['email','name','blogs','essays','source','created_at','unsubscribe_link']))}
+    if(b.dataset.act){if(b.dataset.act.startsWith('delete')&&!confirm('Delete this permanently?'))return;
+      try{await api('',{method:'POST',body:JSON.stringify({action:b.dataset.act,id:+b.dataset.id})});show(cur)}catch(err){$('#amsg').className='msg err';$('#amsg').textContent=err.message}}
+  });
+  if(tok){api('overview').then(()=>{$('#login').hidden=true;$('#app').hidden=false;show('overview')}).catch(()=>logout())}
+})();
+</script>
+</body></html>

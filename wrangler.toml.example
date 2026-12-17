@@ -1,0 +1,9 @@
+# Optional: only for local testing with `npx wrangler d1 execute` / `pages dev`. Copy to wrangler.toml, but do NOT commit it with a fake id:
+# in production the D1 binding is set in the Cloudflare dashboard (see README).
+name = "ishan-site"
+pages_build_output_dir = "dist"
+compatibility_date = "2024-11-01"
+[[d1_databases]]
+binding = "DB"
+database_name = "ishan-site"
+database_id = "00000000-0000-0000-0000-000000000000"

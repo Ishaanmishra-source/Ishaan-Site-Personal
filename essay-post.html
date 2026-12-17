@@ -1,0 +1,29 @@
+<!doctype html><html lang="en"{{html_attrs}}><head>{{> head}}</head>
+<body data-sec="essays" class="pg-essay">
+<div class="progress" id="progress" aria-hidden="true"><i></i></div>
+{{> nav}}
+<main class="ep">
+ <header class="ep-hero">
+  <a class="m ep-back" href="{{base}}essays.html">← ALL ESSAYS</a>
+  <div class="m ep-kicker">ESSAY {{p_no}} · {{p_tag}}</div>
+  <h1 class="c ep-title">{{p_title}}</h1>
+  <p class="ep-dek">{{p_dek}}</p>
+  <div class="m ep-by"><span>BY {{name}}</span><time datetime="{{p_iso}}">{{p_date}}</time><span>{{p_min}} MIN READ</span></div>
+ </header>
+ {{p_cover}}
+ <div class="ep-grid">
+  {{p_toc}}
+  <article class="prose ep-body" id="essay-body">
+{{p_body}}
+  </article>
+ </div>
+ <section class="ep-end" aria-label="After the essay">
+  <p class="ep-reply">Disagree? Got a better way? <a href="mailto:{{email}}?subject=Re%3A%20{{p_title_u}}">Reply to me by email</a>. I read everything.</p>
+  {{p_next}}
+ </section>
+</main>
+{{> subscribe}}
+{{> foot}}
+{{> scripts}}
+<script src="{{base}}assets/essay.js"></script>
+</body></html>
