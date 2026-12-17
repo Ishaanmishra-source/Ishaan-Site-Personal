@@ -14,7 +14,7 @@
   // LATER, to switch on the mailing list, likes, comments and admin:
   // 1. create the D1 database and run schema.sql in its Console (see README)
   // 2. delete the two // at the start of the lines below, put your Database ID in, and commit
-  // , "d1_databases": [
-  //   { "binding": "DB", "database_name": "ishan-site", "database_id": "PASTE-YOUR-D1-DATABASE-ID-HERE" }
-  // ]
+   , "d1_databases": [
+         { "binding": "DB", "database_name": "ishan-site", "database_id": "282bf3d5-f1ac-44fa-80bb-d881c650247c" }
+   ]
 }
