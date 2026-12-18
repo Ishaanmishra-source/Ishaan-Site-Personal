@@ -188,11 +188,7 @@ const t=document.createElement('canvas');t.width=360;t.height=450;const g=t.getC
 if(src){const s=Math.max(360/src.width,450/src.height);g.drawImage(src,(360-src.width*s)/2,(450-src.height*s)/2,src.width*s,src.height*s)}else{g.fillStyle='#222';g.beginPath();g.ellipse(180,175,82,108,0,0,7);g.fill();g.fillRect(148,260,64,70);g.beginPath();g.ellipse(180,455,165,145,0,0,7);g.fill()}
 const d=g.getImageData(0,0,360,450).data;x.fillStyle=paper;x.fillRect(0,0,360,450);x.fillStyle=ink;
 for(let j=3;j<450;j+=6)for(let i=(j%12>5?6:3);i<360;i+=6){const q=(j*360+i)*4,l=(d[q]*.3+d[q+1]*.59+d[q+2]*.11)/255;x.beginPath();x.arc(i,j,(1-l)*4,0,7);x.fill()}}
-function load(u){const i=new Image;i.onload=()=>{dots(i);$('#cap').textContent='FIG.01 — I. MISHRA'};i.src=u}
-dots();document.addEventListener('themechange',()=>dots(lastSrc));
-(function(){const i=new Image;i.onload=()=>{dots(i);$('#cap').textContent='FIG.01 — I. MISHRA'};i.src='assets/portrait.jpg'})();
-try{const u=localStorage.getItem('face');u&&load(u)}catch(e){}
-$('#up').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader;r.onload=()=>{load(r.result);try{localStorage.setItem('face',r.result)}catch(e){}};r.readAsDataURL(f)};
+dots();document.addEventListener('themechange',()=>dots(lastSrc));(function(){const i=new Image;i.onload=()=>{dots(i);$('#cap').textContent='FIG.01 — I. MISHRA'};i.src='assets/portrait.jpg'})();
 $('#copy').onclick=async e=>{try{await navigator.clipboard.writeText(EMAIL);e.target.textContent='Email copied'}catch(_){e.target.textContent=EMAIL}};
 
 /* ---------- services + mail links ---------- */
